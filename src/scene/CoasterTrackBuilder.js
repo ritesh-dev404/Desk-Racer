@@ -620,22 +620,11 @@ export function calibrateTrackCoasterGlb(glbScene) {
                varying vec3 vTrackLedWorldPos;
                varying float vTrackLedNormalY;
                vec3 evalTrackLedPalette(float sNorm, float timeSec) {
-                 float p = fract(sNorm * 2.0 - timeSec * 0.055);
-                 float seg = p * 6.0;
-                 int idx = int(floor(seg));
-                 float f = smoothstep(0.0, 1.0, fract(seg));
-                 vec3 c0 = vec3(0.62, 0.06, 1.00);
-                 vec3 c1 = vec3(1.00, 0.08, 0.58);
-                 vec3 c2 = vec3(0.84, 0.10, 1.00);
-                 vec3 c3 = vec3(0.06, 0.46, 1.00);
-                 vec3 c4 = vec3(1.00, 0.14, 0.68);
-                 vec3 c5 = vec3(0.46, 0.08, 1.00);
-                 if (idx == 0) return mix(c0, c1, f);
-                 if (idx == 1) return mix(c1, c2, f);
-                 if (idx == 2) return mix(c2, c3, f);
-                 if (idx == 3) return mix(c3, c4, f);
-                 if (idx == 4) return mix(c4, c5, f);
-                 return mix(c5, c0, f);
+                 float p = fract(sNorm * 2.0 - timeSec * 0.04);
+                 float wave = 0.5 + 0.5 * sin(p * 6.2831853);
+                 vec3 cBrass = vec3(0.84, 0.62, 0.28);
+                 vec3 cAmber = vec3(0.96, 0.74, 0.36);
+                 return mix(cBrass, cAmber, wave);
                }\n` +
               shader.fragmentShader.replace(
                 '#include <dithering_fragment>',
@@ -917,16 +906,8 @@ export function buildCoasterTrack(splineData) {
   const columnStep = 10;
   const numColumns = Math.floor(N / columnStep); // 72 columns
 
-  function getUnderlyingSupportElevation(x, z, trackY) {
-    // Check if over BoYata Laptop Stand upper plate in Sector 1 (around [-0.36, -0.07])
-    if (x < -0.23 && x > -0.49 && z < 0.04 && z > -0.18 && trackY > 0.145) {
-      return 0.156;
-    }
-    // Check if over Razer Mouse Mat in Sector 5 (around [0.325, 0.135])
-    if (x > 0.155 && x < 0.495 && z > 0.002 && z < 0.268) {
-      return 0.003;
-    }
-    // Default oak desk surface
+  function getUnderlyingSupportElevation() {
+    // All coaster lattice truss columns land cleanly on the flat butcher-block countertop (Y = 0.0)
     return 0.0;
   }
 
@@ -1176,27 +1157,20 @@ export function buildCoasterTrack(splineData) {
       varying vec2 vUv;
 
       vec3 evalTrackLedPalette(float phaseNorm, float timeSec) {
-        float p = fract(phaseNorm - timeSec * 0.055 + 0.08);
-        float seg = p * 4.0;
-        int idx = int(floor(seg));
-        float f = smoothstep(0.0, 1.0, fract(seg));
-        vec3 cPink   = vec3(1.00, 0.05, 0.55); // Vibrant Hot Pink (#ff0d8c)
-        vec3 cPurple = vec3(0.54, 0.03, 1.00); // Deep Electric Purple (#8a08ff)
-        vec3 cBlue   = vec3(0.00, 0.54, 1.00); // Pure Electric Blue (#008aff)
-        vec3 cViolet = vec3(0.66, 0.05, 1.00); // Royal Violet-Purple (#a80dff)
-        if (idx == 0) return mix(cPink, cPurple, f);
-        if (idx == 1) return mix(cPurple, cBlue, f);
-        if (idx == 2) return mix(cBlue, cViolet, f);
-        return mix(cViolet, cPink, f);
+        float p = fract(phaseNorm - timeSec * 0.04);
+        float wave = 0.5 + 0.5 * sin(p * 6.2831853);
+        vec3 cBrass = vec3(0.84, 0.62, 0.26);
+        vec3 cGold  = vec3(0.98, 0.80, 0.44);
+        return mix(cBrass, cGold, wave);
       }
 
       void main() {
         if (uIntensity <= 0.001) discard;
         vec3 baseCol = evalTrackLedPalette(vUv.y * 2.0, uTime);
         float core = exp(-pow((vUv.x - 0.5) * 2.2, 2.0));
-        vec3 col = mix(baseCol, vec3(1.0, 0.90, 0.98), core * 0.34) * (1.10 + 0.45 * core);
-        float alpha = clamp((0.82 + 0.18 * core) * min(1.4, uIntensity), 0.0, 0.98);
-        gl_FragColor = vec4(col * min(1.48, 0.80 + 0.52 * uIntensity), alpha);
+        vec3 col = mix(baseCol, vec3(1.0, 0.96, 0.86), core * 0.35);
+        float alpha = clamp((0.55 + 0.20 * core) * min(0.85, uIntensity), 0.0, 0.65);
+        gl_FragColor = vec4(col, alpha);
       }
     `,
   });
@@ -1354,30 +1328,15 @@ export function buildCoasterTrack(splineData) {
       varying float vSurfaceId;
 
       vec3 evalTrackLedPalette(float phaseNorm, float timeSec) {
-        float p = fract(phaseNorm - timeSec * 0.055 + 0.08);
-        float seg = p * 4.0;
-        int idx = int(floor(seg));
-        float f = smoothstep(0.0, 1.0, fract(seg));
-        vec3 cPink   = vec3(1.00, 0.05, 0.55); // Vibrant Hot Pink (#ff0d8c)
-        vec3 cPurple = vec3(0.54, 0.03, 1.00); // Deep Electric Purple (#8a08ff)
-        vec3 cBlue   = vec3(0.00, 0.54, 1.00); // Pure Electric Blue (#008aff)
-        vec3 cViolet = vec3(0.66, 0.05, 1.00); // Royal Violet-Purple (#a80dff)
-        if (idx == 0) return mix(cPink, cPurple, f);
-        if (idx == 1) return mix(cPurple, cBlue, f);
-        if (idx == 2) return mix(cBlue, cViolet, f);
-        return mix(cViolet, cPink, f);
+        float p = fract(phaseNorm - timeSec * 0.04);
+        float wave = 0.5 + 0.5 * sin(p * 6.2831853);
+        vec3 cBrass = vec3(0.92, 0.72, 0.36);
+        vec3 cWarm  = vec3(1.00, 0.84, 0.54);
+        return mix(cBrass, cWarm, wave);
       }
 
       void main() {
         if (uIntensity <= 0.001) discard;
-
-        // Avoid double-drawing on the oak desk quad directly beneath the 3mm Razer Mouse Mat
-        if (vSurfaceId < 0.5) {
-          if (vWorldPos.x > 0.155 && vWorldPos.x < 0.495 && vWorldPos.z > 0.0025 && vWorldPos.z < 0.2675) {
-            discard;
-          }
-        }
-
         vec2 fieldUv = vec2(
           (vWorldPos.x - (-0.58)) / 1.16,
           (vWorldPos.z - (-0.34)) / 0.68
@@ -1392,12 +1351,11 @@ export function buildCoasterTrack(splineData) {
         float cosP = field.b * 2.0 - 1.0;
         float sNorm = atan(sinP, cosP) / 6.2831853 + 0.5;
 
-        // Smoothly feather near tabletop borders
         float edgeMaskX = smoothstep(-0.57, -0.51, vWorldPos.x) * (1.0 - smoothstep(0.49, 0.535, vWorldPos.x));
         float edgeMaskZ = smoothstep(-0.33, -0.28, vWorldPos.z) * (1.0 - smoothstep(0.26, 0.298, vWorldPos.z));
 
         vec3 col = evalTrackLedPalette(sNorm, uTime);
-        float glowStrength = pow(weight, 1.12) * edgeMaskX * edgeMaskZ * 0.50 * uIntensity;
+        float glowStrength = pow(weight, 1.12) * edgeMaskX * edgeMaskZ * 0.14 * uIntensity;
         if (glowStrength < 0.003) discard;
         gl_FragColor = vec4(col * glowStrength, 1.0);
       }

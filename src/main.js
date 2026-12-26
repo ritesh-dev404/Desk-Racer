@@ -17,16 +17,20 @@ import { buildGoldenHourAtmosphere } from './scene/GoldenHourAtmosphere.js';
 import { buildRoomEnvironment } from './scene/RoomEnvironmentBuilder.js';
 import { createKartPhysicsController } from './physics/KartPhysicsController.js';
 import { createWebAudioSynth } from './audio/WebAudioSynth.js';
+import { initPwa } from './pwa.js';
+import { initCampaignUI } from './campaign/CampaignUI.js';
 
 async function initApp() {
+  initPwa();
+  let classicLoopPaused = false;
   const container = document.getElementById('canvas-container');
 
   // -------------------------------------------------------------------------
   // 1. THREE.JS SCENE, RENDERER & ACES FILMIC + UNREAL BLOOM POST-PROCESSING
   // -------------------------------------------------------------------------
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x181312);
-  scene.fog = new THREE.FogExp2(0x181312, 0.018);
+  scene.background = new THREE.Color(0xebe2d5);
+  scene.fog = new THREE.FogExp2(0xebe2d5, 0.045);
 
   const camera = new THREE.PerspectiveCamera(
     54,
@@ -35,8 +39,23 @@ async function initApp() {
     12.0
   );
 
+  // Detect software WebGL rasterizer (e.g. SwiftShader / llvmpipe) to keep rendering smooth in headless browsers
+  let isSoftwareGl = false;
+  try {
+    const probeCanvas = document.createElement('canvas');
+    const probeGl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
+    if (probeGl) {
+      const dbg = probeGl.getExtension('WEBGL_debug_renderer_info');
+      const unmasked = dbg ? String(probeGl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+      const baseRenderer = String(probeGl.getParameter(probeGl.RENDERER));
+      isSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(`${unmasked} ${baseRenderer}`);
+    }
+  } catch (_e) {
+    isSoftwareGl = false;
+  }
+
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: !isSoftwareGl,
     powerPreference: 'high-performance',
   });
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -45,7 +64,6 @@ async function initApp() {
   const isScreenshotMode = isScreenshotUrl;
 
   // Immediately initialize Welcome Button warmup state & grab keyboard focus into the iframe
-  // so pressing Enter never triggers a parent-frame toolbar Reload button or flashes prematurely
   const earlyBtnWelcomeStart = document.getElementById('btn-welcome-start');
   const earlyWelcomeStartText = document.getElementById('welcome-start-text');
   const earlyWelcomeEnterKbd = document.getElementById('welcome-enter-kbd');
@@ -63,18 +81,38 @@ async function initApp() {
     }
   }
 
-  const pixelRatio = isScreenshotUrl ? 1.0 : Math.min(window.devicePixelRatio, 2.0);
+  const pixelRatio = (isScreenshotUrl || isSoftwareGl) ? 1.0 : Math.min(window.devicePixelRatio, 2.0);
   renderer.setPixelRatio(pixelRatio);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !isSoftwareGl;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.68 + 0.08 * 1.15;
+  renderer.toneMappingExposure = 1.05;
   container.appendChild(renderer.domElement);
 
-  // Subtle 1-time PMREM studio environment so dark metallic/satin surfaces (monitor, BoYata, G915) have crisp reflections
+  const afterDraw = () => {
+    const gl = renderer.getContext();
+    const sync = gl && gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
+    if (!sync) return new Promise((r) => setTimeout(r, 180));
+    gl.flush();
+    return new Promise((resolve) => {
+      const deadline = performance.now() + 800;
+      const poll = () => {
+        const status = gl.clientWaitSync(sync, 0, 0);
+        if (status !== gl.TIMEOUT_EXPIRED || performance.now() > deadline) {
+          gl.deleteSync(sync);
+          setTimeout(resolve, 180);
+          return;
+        }
+        setTimeout(poll, 12);
+      };
+      setTimeout(poll, 12);
+    });
+  };
+
+  // Subtle 1-time PMREM studio environment so glazed ceramics, chrome toaster & brass catch crisp daylight reflections
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.08;
+  scene.environmentIntensity = 0.30;
 
   const composer = new EffectComposer(renderer);
   const rtSize = renderer.getDrawingBufferSize(new THREE.Vector2());
@@ -226,19 +264,19 @@ async function initApp() {
   // 3. BUILD WARM NIGHT-TIME ATMOSPHERE, DESK MONUMENTS, COASTER TRACK, 1:87 KART & BEDROOM
   // -------------------------------------------------------------------------
   const settings = {
-    sunIntensity: 0.0,
-    sunbeamIntensity: 0.0,
-    lampIntensity: 1.15,
-    trackGlowIntensity: 1.00,
-    micGlowIntensity: 0.85,
-    bloomStrength: 0.06,
-    dofStrength: 0.35,
-    toneMappingExposure: 0.68 + 0.08 * 1.15,
-    showDustMotes: false,
+    sunIntensity: 1.15,
+    sunbeamIntensity: 1.15,
+    lampIntensity: 0.45,
+    trackGlowIntensity: 0.14,
+    micGlowIntensity: 0.0,
+    bloomStrength: 0.04,
+    dofStrength: 0.25,
+    toneMappingExposure: 0.88,
+    showDustMotes: true,
     droneKartScale: false,
     panoKart100: true,
   };
-  scene.environmentIntensity = 0.08 + 0.55 * settings.sunIntensity;
+  scene.environmentIntensity = 0.30;
 
   const atmosphere = buildGoldenHourAtmosphere(scene);
   const diorama = buildProceduralDeskDiorama(manifest);
@@ -398,23 +436,24 @@ async function initApp() {
 
   let activeCameraMode = 1; // Default: 1:150 Low Chase Cam
   let glbPollInterval = null;
+  // Procedural Morning Breakfast Counter & Sunlit Kitchen are active by default (no desk/room GLB download)
   const settledGlbStatus = {
-    desk: false,
+    desk: true,
     track: false,
     kart: false,
-    room: false,
+    room: true,
   };
   const glbDownloadProgress = {
-    desk: 0.0,
+    desk: 1.0,
     track: 0.0,
     kart: 0.0,
-    room: 0.0,
+    room: 1.0,
   };
   const expectedGlbBytes = {
-    desk: 4185040,
+    desk: 0,
     track: 5303580,
     kart: 197544,
-    room: 4537988,
+    room: 0,
   };
   let audioPreloadProgress = 0.0;
   let isCircuitReady = isScreenshotMode;
@@ -716,17 +755,14 @@ async function initApp() {
   }
 
   function checkAndLoadGlbModels() {
-    tryLoadGlbAsset('desk_props.glb', 'desk', (glbScene) => {
-      if (diorama.calibrateDeskPropsGlb) {
-        diorama.calibrateDeskPropsGlb(glbScene);
-      }
-      if (diorama.updateLightingMaterials) {
-        diorama.updateLightingMaterials(settings.sunIntensity ?? 0.0, settings.lampIntensity ?? 1.15);
-      }
-      diorama.root.visible = false;
-      disposeGroupGeometries(diorama.root);
-      glbContainerGroup.add(glbScene);
-    });
+    // Keep procedural Morning Breakfast Counter and Sunlit Kitchen permanently active!
+    loadedGlbStatus.desk = true;
+    settledGlbStatus.desk = true;
+    glbDownloadProgress.desk = 1.0;
+    loadedGlbStatus.room = true;
+    settledGlbStatus.room = true;
+    glbDownloadProgress.room = 1.0;
+
     tryLoadGlbAsset('track_coaster.glb', 'track', (glbScene) => {
       if (coaster.calibrateTrackCoasterGlb) {
         coaster.calibrateTrackCoasterGlb(glbScene);
@@ -738,36 +774,6 @@ async function initApp() {
     tryLoadGlbAsset('kart_1to87.glb', 'kart', (glbScene) => {
       microKart.attachGlbKart(glbScene);
       syncKartScaleForCamera(activeCameraMode);
-    });
-    tryLoadGlbAsset('room_environment.glb', 'room', (glbScene) => {
-      if (roomEnv.calibrateRoomEnvironmentGlb) {
-        roomEnv.calibrateRoomEnvironmentGlb(glbScene);
-      }
-      if (roomEnv.updateRoomLighting) {
-        roomEnv.updateRoomLighting(settings.sunIntensity ?? 0.0, settings.lampIntensity ?? 1.15);
-      }
-      highPolyRoomFurnitureNodes.length = 0;
-      glbScene.traverse((child) => {
-        if (child.isMesh) {
-          child.frustumCulled = true;
-          if (child.geometry) {
-            child.geometry.computeBoundingSphere();
-          }
-        }
-        const n = (child.name || '').toLowerCase();
-        if (
-          n.includes('upholsteredbed') ||
-          n.includes('boucledeskchair') ||
-          n.includes('walnutdresser') ||
-          n.includes('bedroomdoor')
-        ) {
-          highPolyRoomFurnitureNodes.push(child);
-        }
-      });
-      roomEnv.proceduralRoomGroup.visible = false;
-      disposeGroupGeometries(roomEnv.proceduralRoomGroup);
-      glbContainerGroup.add(glbScene);
-      sync1PRoomAndCurtainVisibility(activeCameraMode);
     });
   }
 
@@ -950,62 +956,60 @@ async function initApp() {
     if (hudLapWidget) hudLapWidget.classList.toggle('hidden', hideRacingHud);
 
     if (mode === 4) {
-      // Mode 4: Helicopter Cam (Obstacle-Free Keyboard Heli 2 — Kart-Locked Aerial Heli in 100% obstacle-free front-upper airspace)
+      // Mode 4: Drone View — smooth elevated aerial view following the kart around mugs, toaster & plates
       orbitControls.enabled = false;
-      camCurrentPos.set(0.08, 0.255, 0.305);
+      camCurrentPos.set(0.08, 0.285, 0.365);
       camCurrentLookAt.copy(physics.state.position);
       camCurrentUp.set(0, 1, 0);
       camera.up.set(0, 1, 0);
       camera.position.copy(camCurrentPos);
       camera.lookAt(camCurrentLookAt);
     } else if (mode === 9) {
-      // Mode 9: Smooth Keyboard Helicopter Cam — Spins over the Logitech G915 Keyboard in 100% obstacle-free airspace
+      // Mode 9: Toaster & Latte Mug Hero Sweep
       orbitControls.enabled = false;
-      camCurrentPos.set(-0.12 + 0.175, 0.235, 0.255);
-      camCurrentLookAt.set(-0.02, 0.075, -0.055);
+      camCurrentPos.set(-0.08, 0.245, 0.345);
+      camCurrentLookAt.set(-0.24, 0.068, 0.0);
       camCurrentUp.set(0, 1, 0);
       camera.up.set(0, 1, 0);
       camera.position.copy(camCurrentPos);
       camera.lookAt(camCurrentLookAt);
     } else if (mode === 3) {
-      // Mode 3: Full Desk Diorama Cam (1.0mm near plane so zooming right into the road never clips!)
+      // Mode 3: Full Counter Diorama View framing the whole breakfast counter, mugs, toaster, plates, track & oak shelf canisters
       orbitControls.enabled = true;
       orbitControls.minDistance = 0.003;
       orbitControls.maxDistance = 3.2;
       camera.up.set(0, 1, 0);
-      camera.position.set(0.015, 0.43, 0.55);
-      orbitControls.target.set(0.0, 0.075, -0.045);
+      camera.position.set(0.0, 0.38, 0.78);
+      orbitControls.target.set(-0.01, 0.10, -0.04);
       orbitControls.update();
     } else if (mode === 5) {
-      // Mode 5: Free Orbit & Chair/Bed Inspector Cam (Matches V5.5 Chair & Bed Close-Up!)
+      // Mode 5: Toaster & Mug Close-Up Inspector
       orbitControls.enabled = true;
-      orbitControls.maxDistance = 3.8;
+      orbitControls.maxDistance = 3.4;
       camera.up.set(0, 1, 0);
-      camera.position.set(0.52, 0.22, 1.28);
-      orbitControls.target.set(-0.52, -0.22, 0.34);
+      camera.position.set(-0.18, 0.20, 0.36);
+      orbitControls.target.set(-0.28, 0.06, 0.02);
       orbitControls.update();
       camCurrentPos.copy(camera.position);
       camCurrentLookAt.copy(orbitControls.target);
     } else if (mode === 7) {
-      // Mode 7: Room Panorama Cam (V5.5 Wide North-West corner overview capturing Grey Bed + Organic Duvet, Desk + Coaster Track, Smooth Bouclé Chair, 3D Rectangular Wardrobe, and South Wall Walnut Cabinet + Door)
+      // Mode 7: Sunlit Morning Kitchen Panorama
       orbitControls.enabled = true;
       orbitControls.maxDistance = 3.8;
       camera.up.set(0, 1, 0);
-      camera.position.set(-1.86, 0.72, -0.18);
-      orbitControls.target.set(0.18, -0.08, 1.28);
+      camera.position.set(0.88, 0.68, 1.38);
+      orbitControls.target.set(-0.12, 0.14, -0.08);
       orbitControls.update();
       camCurrentPos.copy(camera.position);
       camCurrentLookAt.copy(orbitControls.target);
     } else if (mode === 8) {
-      // Mode 8: Monitor High Scores Cam — Faces the turned-on LG 27" computer
-      // monitor screen straight-on with full OrbitControls pan/orbit/zoom
-      // enabled just like Mode 3!
+      // Mode 8: Counter Hero Angle
       orbitControls.enabled = true;
       orbitControls.minDistance = 0.003;
       orbitControls.maxDistance = 3.2;
       camera.up.set(0, 1, 0);
-      camera.position.set(0.010, 0.265, 0.185);
-      orbitControls.target.set(0.010, 0.258, -0.233);
+      camera.position.set(0.18, 0.28, 0.62);
+      orbitControls.target.set(-0.04, 0.06, 0.02);
       orbitControls.update();
       camCurrentPos.copy(camera.position);
       camCurrentLookAt.copy(orbitControls.target);
@@ -1030,6 +1034,7 @@ async function initApp() {
   });
 
   window.addEventListener('keydown', (e) => {
+    if (classicLoopPaused) return;
     if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName) && !e.target.readOnly) return;
 
     const isDigitKey = /^(Digit|Numpad)[1-9]$/.test(e.code);
@@ -1401,6 +1406,7 @@ async function initApp() {
     });
 
     window.addEventListener('keydown', (e) => {
+      if (classicLoopPaused) return;
       if (e.code === 'Escape') {
         e.preventDefault();
         const isHidden = settingsPopover.classList.toggle('hidden');
@@ -1947,6 +1953,9 @@ async function initApp() {
     if (elFinishOverlay) {
       elFinishOverlay.classList.add('hidden');
     }
+    if (elWelcomeOverlay && elWelcomeOverlay.classList.contains('hidden')) {
+      document.body.dataset.state = 'playing';
+    }
     if (typeof syncMobileTouchControlsVisibility === 'function') {
       syncMobileTouchControlsVisibility();
     }
@@ -1954,6 +1963,7 @@ async function initApp() {
 
   function showFinishOverlay(totalTime, bestLap, playAudio = true) {
     hideLapSplit();
+    document.body.dataset.state = 'finished';
     if (elFinishTime) {
       elFinishTime.textContent = formatLapTimerMMSSCC(totalTime);
     }
@@ -2320,7 +2330,10 @@ async function initApp() {
 
   syncMobileTouchControlsVisibility();
 
+  document.body.dataset.state = 'title';
+
   function showWelcomeDialog() {
+    document.body.dataset.state = 'title';
     if (elWelcomeOverlay) {
       elWelcomeOverlay.classList.remove('hidden');
       focusWelcomeStartButton();
@@ -2331,6 +2344,9 @@ async function initApp() {
   function hideWelcomeDialog() {
     if (elWelcomeOverlay && !elWelcomeOverlay.classList.contains('hidden')) {
       elWelcomeOverlay.classList.add('hidden');
+    }
+    if (!finishOverlayShown) {
+      document.body.dataset.state = 'playing';
     }
     syncMobileTouchControlsVisibility();
   }
@@ -2363,6 +2379,7 @@ async function initApp() {
     hideWelcomeDialog();
     hideFinishOverlay();
     hideLapSplit();
+    document.body.dataset.state = 'playing';
     startF1StartCountdown();
   }
 
@@ -2409,6 +2426,7 @@ async function initApp() {
   });
 
   window.addEventListener('keydown', (e) => {
+    if (classicLoopPaused) return;
     if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName) && !e.target.readOnly) return;
     if (e.repeat) return;
     if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.key === 'Enter') {
@@ -2573,6 +2591,11 @@ async function initApp() {
   } else {
     setCameraMode(activeCameraMode);
   }
+  if (urlParams.get('autostart') === '1') {
+    hideWelcomeDialog();
+    hideFinishOverlay();
+    document.body.dataset.state = 'playing';
+  }
   if (urlParams.get('sparks') === '1') {
     physics.setAutopilot(true);
     physics.state.speed = 0.215;
@@ -2635,18 +2658,16 @@ async function initApp() {
   const _dofKartPos = new THREE.Vector3();
   const _dofNdc = new THREE.Vector3();
   const deskDofProbePoints = [
-    new THREE.Vector3(-0.16, 0.024, 0.23),     // G915 Keyboard front-center
-    new THREE.Vector3(-0.28, 0.024, 0.23),     // G915 Keyboard front-left
-    new THREE.Vector3(-0.02, 0.024, 0.23),     // G915 Keyboard front-right
-    new THREE.Vector3(-0.16, 0.028, 0.15),     // G915 Keyboard rear
-    new THREE.Vector3(0.325, 0.032, 0.135),    // Gaming Mouse top
-    new THREE.Vector3(0.24, 0.004, 0.24),      // Mousepad front-left corner
-    new THREE.Vector3(0.42, 0.004, 0.24),      // Mousepad front-right corner
-    new THREE.Vector3(-0.158, 0.068, -0.118),  // Ginger Cat figurine
-    new THREE.Vector3(-0.025, 0.105, -0.045),  // Fifine AM8 Microphone head
-    new THREE.Vector3(0.355, 0.125, -0.098),   // White Key-Light Lamp column
-    new THREE.Vector3(-0.34, 0.145, -0.045),   // BoYata Laptop Stand
-    new THREE.Vector3(-0.42, 0.045, 0.12),     // Stacked Art Books
+    new THREE.Vector3(-0.158, 0.068, -0.114), // West Terracotta Latte Mug
+    new THREE.Vector3(0.354, 0.110, -0.095),  // East Tall Sage Diner Mug
+    new THREE.Vector3(-0.362, 0.055, 0.096),  // Retro Cream & Chrome Toaster
+    new THREE.Vector3(0.274, 0.068, 0.120),   // East Stack of Breakfast Plates
+    new THREE.Vector3(-0.365, 0.052, -0.145), // West Plate Stack & Berry Bowl
+    new THREE.Vector3(-0.038, 0.014, 0.122),  // Center Breakfast Plate (Egg/Bacon)
+    new THREE.Vector3(0.098, 0.030, 0.118),   // Center Espresso Cup & Saucer
+    new THREE.Vector3(-0.168, 0.032, 0.122),  // Strawberry Jam Jar
+    new THREE.Vector3(-0.165, 0.018, 0.052),  // Covered Butter Dish
+    new THREE.Vector3(0.095, 0.095, -0.228),  // Brass French Press Carafe
   ];
 
   function computeExactViewDepth(worldPt) {
@@ -2687,6 +2708,7 @@ async function initApp() {
   }
 
   function animate() {
+    if (classicLoopPaused) return;
     const dt = isScreenshotMode ? 1 / 60 : clock.getDelta();
     const elapsedTime =
       (isScreenshotMode ? screenshotFrameCounter / 60 : clock.getElapsedTime()) +
@@ -2704,22 +2726,19 @@ async function initApp() {
     microKart.updateWheels(dt, st.speed, st.steerAngle);
     microKart.updateKartVisuals(dt, st);
 
-    // 3. Update Warm Night-Time Lamp Key Lighting, Under-Track Orange/Purple/Blue LEDs & #1E6BFF Mic Aura
+    // 3. Update Sunlit Morning Atmosphere, Animated Coffee Steam & Toast, and Subtle Brass Under-Track Trim
     atmosphere.updateAtmosphere(elapsedTime, settings, renderer, bloomPass, scene, diorama);
+    if (diorama.updateProps) {
+      diorama.updateProps(elapsedTime);
+    }
     if (coaster.updateUnderTrackLed) {
-      coaster.updateUnderTrackLed(elapsedTime, settings.trackGlowIntensity ?? 1.00);
+      coaster.updateUnderTrackLed(elapsedTime, settings.trackGlowIntensity ?? 0.18);
     }
 
-    // 4. Update Camera (Chase / Visor POV / Diorama / Helicopter / Inspector / Course Pan / Room Panorama / Gemini 4 Dresser / Keyboard Heli)
+    // 4. Update Camera
     updateCamera(dt, elapsedTime, st);
 
     // 4b. Dynamically Autofocus Depth of Field (BokehPass)
-    // Uses exact view-space Z projection ((P - camera.position) ·
-    // cameraForward) so BokehPass's `rawFactor = focus + viewZ` is 0.0000 on
-    // the focused target even when off-center in the frame! By default
-    // (`!settings.dofFocusNearest`), Mode 3 and all racing/panoramic views lock
-    // focus directly onto the car; when `#chk-dof-nearest` is checked, locks
-    // onto whichever visible object in the frame is closest to the camera.
     camera.getWorldDirection(_dofCamDir);
     _dofKartPos.copy(st.position).addScaledVector(st.normal, 0.0030);
     const kartViewDepth = computeExactViewDepth(_dofKartPos);
@@ -2733,7 +2752,7 @@ async function initApp() {
     if (activeCameraMode === 7) {
       targetFocusDist = 1.85;
     } else if (activeCameraMode === 8) {
-      targetFocusDist = 0.42;
+      targetFocusDist = 0.65;
     } else if (activeCameraMode === 5) {
       targetFocusDist = THREE.MathUtils.clamp(
         camera.position.distanceTo(orbitControls.target),
@@ -2746,8 +2765,6 @@ async function initApp() {
     } else if (activeCameraMode === 2) {
       targetFocusDist = 0.042;
     } else {
-      // Modes 1, 3, 4, 6, 9: Lock Depth of Field directly onto the car's exact
-      // view-space depth!
       targetFocusDist = safeKartDepth;
     }
     currentFocusDistance = isScreenshotMode ?
@@ -2756,7 +2773,7 @@ async function initApp() {
 
     const urlDofParam = urlParams.get('dof');
     const dofScale =
-      urlDofParam !== null ? parseFloat(urlDofParam) : (settings.dofStrength ?? 0.35);
+      urlDofParam !== null ? parseFloat(urlDofParam) : (settings.dofStrength ?? 0.25);
     const isRoomCam = activeCameraMode === 5 || activeCameraMode === 7 || activeCameraMode === 8;
     const is1PCam = activeCameraMode === 1 || activeCameraMode === 2;
     const isCineDofCam =
@@ -2765,17 +2782,17 @@ async function initApp() {
       activeCameraMode === 6 ||
       activeCameraMode === 9;
     const activeDofScale = dofScale > 0.01 && !isRoomCam ? dofScale : 0.0;
-    bokehPass.enabled = true;
+    bokehPass.enabled = !isSoftwareGl;
     if (bokehPass.uniforms) {
       bokehPass.uniforms['focus'].value = currentFocusDistance;
       bokehPass.uniforms['aperture'].value = isRoomCam ? 0.0 :
-          is1PCam      ? 0.0042 * activeDofScale :
-          isCineDofCam ? 0.018 * activeDofScale :
-                         0.008 * activeDofScale;
+          is1PCam      ? 0.0035 * activeDofScale :
+          isCineDofCam ? 0.014 * activeDofScale :
+                         0.006 * activeDofScale;
       bokehPass.uniforms['maxblur'].value = isRoomCam ? 0.0 :
-          is1PCam      ? 0.0032 * Math.min(1.5, activeDofScale) :
-          isCineDofCam ? Math.min(0.0072, 0.0042 * activeDofScale) :
-                         0.0042 * activeDofScale;
+          is1PCam      ? 0.0028 * Math.min(1.5, activeDofScale) :
+          isCineDofCam ? Math.min(0.006, 0.0036 * activeDofScale) :
+                         0.0036 * activeDofScale;
     }
 
     // 5. Update WebAudio Synth & HUD
@@ -2804,16 +2821,12 @@ async function initApp() {
           window.__deskRacerFontsReady = true;
         }
       }
-      const allFourGlbsLoaded =
-        loadedGlbStatus.desk &&
+      const coreGlbsLoaded =
         loadedGlbStatus.track &&
-        loadedGlbStatus.kart &&
-        loadedGlbStatus.room;
+        loadedGlbStatus.kart;
       const elapsedMs = performance.now() - appInitTimestamp;
 
-      // In headless screenshot mode, let all 4 GLBs and web fonts finish
-      // loading before running heavy WebGL renders
-      if ((!allFourGlbsLoaded && elapsedMs < 15000) ||
+      if ((!coreGlbsLoaded && elapsedMs < 15000) ||
           (!window.__deskRacerFontsReady && elapsedMs < 3500)) {
         requestAnimationFrame(animate);
         return;
@@ -2821,7 +2834,11 @@ async function initApp() {
 
       renderer.info.autoReset = false;
       renderer.info.reset();
-      composer.render();
+      if (isSoftwareGl) {
+        renderer.render(scene, camera);
+      } else {
+        composer.render();
+      }
       window.__deskRacerStats = {
         calls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
@@ -2837,10 +2854,14 @@ async function initApp() {
       return;
     }
 
-    // 6. Render with ACES Filmic Tone Mapping + Zero-Geometry-Pass BokehPass + UnrealBloomPass
+    // 6. Render frame (direct renderer on SwiftShader software GL; full post-processing composer on real GPUs)
     renderer.info.autoReset = false;
     renderer.info.reset();
-    composer.render();
+    if (isSoftwareGl) {
+      renderer.render(scene, camera);
+    } else {
+      composer.render();
+    }
     window.__deskRacerStats = {
       calls: renderer.info.render.calls,
       triangles: renderer.info.render.triangles,
@@ -2848,10 +2869,61 @@ async function initApp() {
       textures: renderer.info.memory.textures,
     };
 
-    requestAnimationFrame(animate);
+    if (isSoftwareGl) {
+      afterDraw().then(() => requestAnimationFrame(animate));
+    } else {
+      requestAnimationFrame(animate);
+    }
   }
 
-  animate();
+  const campaignBridge = {
+    renderer,
+    environment: scene.environment,
+    isSoftwareGl,
+    afterDraw,
+    pauseClassic() {
+      classicLoopPaused = true;
+      const hudRoot = document.getElementById('hud-root');
+      const vignette = document.getElementById('hud-corner-vignette');
+      if (hudRoot) hudRoot.classList.add('hidden');
+      if (vignette) vignette.classList.add('hidden');
+    },
+    resumeClassic() {
+      classicLoopPaused = false;
+      const hudRoot = document.getElementById('hud-root');
+      const vignette = document.getElementById('hud-corner-vignette');
+      if (hudRoot) hudRoot.classList.remove('hidden');
+      if (vignette) vignette.classList.remove('hidden');
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      camera.updateProjectionMatrix();
+      clock.getDelta(); // reset delta spike
+      requestAnimationFrame(animate);
+    },
+  };
+
+  const campaignUI = initCampaignUI(campaignBridge);
+  window.__deskRacerCampaign = campaignUI;
+
+  const btnOpenCampaign = document.getElementById('btn-open-campaign');
+  const btnOpenCampaignHud = document.getElementById('btn-open-campaign-hud');
+  for (const btn of [btnOpenCampaign, btnOpenCampaignHud]) {
+    if (btn && campaignUI) {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        campaignUI.openCampaign();
+      });
+    }
+  }
+
+  // Launch directly into the 50-Level Campaign Home on normal visits
+  // while keeping ?screenshot=1 and ?mode=classic launching the Breakfast Counter circuit directly
+  const modeParam = urlParams.get('mode');
+  if (!isScreenshotMode && modeParam !== 'classic' && modeParam !== 'campaign' && campaignUI) {
+    campaignUI.openCampaign();
+  } else if (!classicLoopPaused) {
+    animate();
+  }
 }
 
 initApp().catch((err) => {

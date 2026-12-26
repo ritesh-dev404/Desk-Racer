@@ -131,9 +131,9 @@ body {
 
 .hud-card {
   pointer-events: auto;
-  background: var(--bg-glass-strong);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  background: rgba(16, 20, 28, 0.90);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid var(--border-gold);
   border-radius: 14px;
   padding: 13px 15px;
@@ -178,18 +178,18 @@ body {
   font-weight: 900;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: linear-gradient(95deg, #ffffff 0%, #ffe3a8 55%, #ffaa44 100%);
+  background: linear-gradient(95deg, #2a1b12 0%, #8c3f14 55%, #cf621a 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.78))
-          drop-shadow(0 0 18px rgba(255, 170, 68, 0.25));
+  filter: drop-shadow(0 1px 0 rgba(255, 250, 240, 0.92))
+          drop-shadow(0 3px 10px rgba(255, 248, 236, 0.72));
   padding: 2px 4px;
   transition: filter 0.16s ease, transform 0.16s ease;
 }
 
 .hud-brand-title:hover {
-  filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.90))
-          drop-shadow(0 0 22px rgba(0, 229, 255, 0.55));
+  filter: drop-shadow(0 1px 0 rgba(255, 252, 245, 0.98))
+          drop-shadow(0 0 14px rgba(207, 98, 26, 0.45));
   transform: scale(1.02);
 }
 
@@ -272,20 +272,18 @@ body {
   font-size: 21px;
   font-weight: 900;
   letter-spacing: 0.05em;
-  color: #ffffff;
+  color: #2a1b12;
   text-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.96),
-    0 4px 12px rgba(0, 0, 0, 0.88),
-    0 0 22px rgba(0, 0, 0, 0.75);
+    0 1px 0 rgba(255, 252, 246, 0.94),
+    0 2px 8px rgba(255, 248, 236, 0.85);
   margin-bottom: 1px;
 }
 
 .hud-lap-curr {
-  color: #00e5ff;
+  color: #c8581a;
   text-shadow:
-    0 0 12px rgba(0, 229, 255, 0.65),
-    0 2px 4px rgba(0, 0, 0, 0.96),
-    0 4px 12px rgba(0, 0, 0, 0.88);
+    0 1px 0 rgba(255, 252, 246, 0.94),
+    0 2px 8px rgba(255, 248, 236, 0.85);
 }
 
 .hud-lap-timer {
@@ -298,12 +296,11 @@ body {
   font-weight: 900;
   line-height: 1.02;
   letter-spacing: 0;
-  color: #ffffff;
+  color: #22160f;
   font-variant-numeric: tabular-nums;
   text-shadow:
-    0 2px 5px rgba(0, 0, 0, 0.98),
-    0 5px 14px rgba(0, 0, 0, 0.90),
-    0 0 26px rgba(0, 0, 0, 0.78);
+    0 1px 0 rgba(255, 252, 246, 0.94),
+    0 2px 10px rgba(255, 248, 236, 0.88);
 }
 
 .hud-lap-timer .timer-digit {
@@ -1192,8 +1189,8 @@ body {
     box-shadow:
       0 6px 18px rgba(0, 0, 0, 0.65),
       inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     color: #f4f7ff;
     display: flex;
     align-items: center;
@@ -1301,6 +1298,1127 @@ body {
 
   .mobile-ctrl-btn.is-pressed .mobile-ctrl-label {
     color: #ffffff;
+  }
+}
+
+/* PWA Install Prompt, iOS Guide Modal & Offline Mode Indicator */
+.welcome-footer-row {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hud-pwa-install-btn,
+.welcome-install-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(255, 69, 0, 0.90) 0%, rgba(204, 48, 0, 0.94) 100%);
+  border: 1.5px solid rgba(255, 168, 120, 0.82);
+  border-radius: 8px;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.55),
+    0 0 16px rgba(255, 69, 0, 0.32);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.hud-pwa-install-btn {
+  height: 38px;
+  padding: 0 13px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.welcome-install-btn {
+  padding: 13px 20px;
+  font-size: 12.5px;
+  transform: skewX(-12deg);
+}
+
+.hud-pwa-install-btn:hover,
+.welcome-install-btn:hover {
+  border-color: #ffffff;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.65),
+    0 0 22px rgba(255, 69, 0, 0.58);
+}
+
+.hud-pwa-install-btn:hover {
+  transform: translateY(-1px);
+}
+
+.welcome-install-btn:hover {
+  transform: skewX(-12deg) translateY(-1px);
+}
+
+.hud-pwa-install-btn.hidden,
+.welcome-install-btn.hidden,
+.pwa-ios-modal.hidden,
+.pwa-offline-banner.hidden {
+  display: none !important;
+}
+
+.pwa-install-svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.pwa-ios-card {
+  width: min(420px, 90vw);
+}
+
+.pwa-ios-title {
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  margin-bottom: 14px;
+}
+
+.pwa-ios-copy {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.75;
+  color: rgba(240, 244, 252, 0.90);
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.pwa-ios-close-btn {
+  padding: 10px 28px;
+}
+
+.pwa-offline-banner {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(11, 15, 25, 0.92);
+  border: 1.5px solid rgba(255, 69, 0, 0.85);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #ffe3d1;
+}
+
+.pwa-offline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4500;
+}
+
+/* =========================================================================
+   50-LEVEL / 10-MAP CAMPAIGN MODE UI
+   ========================================================================= */
+body.in-campaign-mode #hud-root,
+body.in-campaign-mode #hud-corner-vignette,
+body.in-campaign-mode #helmet-visor-overlay {
+  display: none !important;
+}
+
+.hud-campaign-btn,
+.welcome-campaign-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.94) 100%);
+  border: 1.5px solid rgba(255, 69, 0, 0.85);
+  border-radius: 8px;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.hud-campaign-btn {
+  height: 38px;
+  padding: 0 12px;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.welcome-campaign-btn {
+  padding: 13px 18px;
+  font-size: 12px;
+  transform: skewX(-12deg);
+}
+
+.hud-campaign-btn:hover,
+.welcome-campaign-btn:hover {
+  border-color: #fff;
+  box-shadow: 0 0 18px rgba(255, 69, 0, 0.55);
+}
+
+.camp-root {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #f8fafc;
+  pointer-events: none;
+}
+
+.camp-root.hidden,
+.camp-screen.hidden,
+.camp-hud.hidden,
+.camp-hit-flash.hidden,
+.camp-countdown.hidden,
+.camp-unlock-pill.hidden {
+  display: none !important;
+}
+
+.camp-hit-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 95;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0) 35%, rgba(239, 68, 68, 0.62) 100%);
+}
+
+.camp-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  padding: 20px;
+}
+
+.camp-home {
+  background: radial-gradient(circle at 50% 45%, rgba(11, 15, 25, 0.28) 0%, rgba(11, 15, 25, 0.80) 100%);
+}
+
+.camp-overlay {
+  background: rgba(7, 10, 19, 0.82);
+}
+
+.camp-home-panel {
+  width: min(760px, 94vw);
+  text-align: center;
+  padding: 34px 32px 26px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(11, 15, 25, 0.86) 0%, rgba(7, 10, 19, 0.94) 100%);
+  border: 1.5px solid rgba(255, 69, 0, 0.55);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 42px rgba(255, 69, 0, 0.16);
+}
+
+.camp-eyebrow {
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #38bdf8;
+  margin-bottom: 4px;
+}
+
+.camp-hero-title {
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: clamp(34px, 6.5vw, 58px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  background: linear-gradient(95deg, #ffffff 0%, #fde68a 45%, #ff4500 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 14px;
+}
+
+.camp-wallet-strip {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.camp-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.camp-cta-primary {
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 240px;
+  padding: 15px 34px;
+  border: 2px solid #ff9e66;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #ff4500 0%, #e02f00 100%);
+  color: #ffffff;
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  box-shadow: 0 12px 30px rgba(255, 69, 0, 0.42);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.camp-cta-primary:hover {
+  transform: translateY(-2px) scale(1.02);
+  border-color: #ffffff;
+  box-shadow: 0 16px 36px rgba(255, 69, 0, 0.62);
+}
+
+.camp-btn-secondary {
+  pointer-events: auto;
+  cursor: pointer;
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  background: rgba(14, 116, 144, 0.25);
+  color: #e0f2fe;
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.camp-btn-ghost {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.camp-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.camp-home-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.camp-nav-card {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.camp-nav-card:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+  background: rgba(30, 41, 59, 0.9);
+}
+
+.camp-nav-classic {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.camp-nav-icon {
+  font-size: 22px;
+}
+
+.camp-nav-title {
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.camp-nav-sub {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.camp-controls-hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.camp-controls-hint kbd {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: #fde68a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+}
+
+/* Modal Shells */
+.camp-modal-shell {
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 26px 28px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(11, 15, 25, 0.96) 0%, rgba(15, 23, 42, 0.96) 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.42);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+}
+
+.camp-modal-wide {
+  width: min(1040px, 95vw);
+}
+
+.camp-modal-sm {
+  width: min(440px, 92vw);
+  text-align: center;
+}
+
+.camp-modal-danger {
+  border-color: rgba(239, 68, 68, 0.72);
+}
+
+.camp-modal-win {
+  border-color: rgba(250, 204, 21, 0.78);
+}
+
+.camp-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.camp-modal-title {
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+}
+
+.camp-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.camp-modal-actions .camp-cta-primary {
+  width: 100%;
+}
+
+/* Level Select Chapter Filter Tabs */
+.camp-level-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.camp-tab-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.78);
+  color: #cbd5e1;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.camp-tab-btn:hover {
+  border-color: rgba(255, 106, 43, 0.65);
+  color: #f8fafc;
+}
+
+.camp-tab-btn.is-active {
+  background: linear-gradient(135deg, #ff4500 0%, #ea580c 100%);
+  border-color: rgba(255, 180, 120, 0.9);
+  color: #ffffff;
+}
+
+/* Levels 1–50 Grid */
+.camp-levels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 12px;
+}
+
+.camp-level-card {
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  padding: 12px 12px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.camp-level-card.is-unlocked:hover {
+  transform: translateY(-2px);
+  border-color: #ff4500;
+}
+
+.camp-level-card.is-completed {
+  border-color: rgba(34, 197, 94, 0.65);
+}
+
+.camp-level-card.is-boss {
+  border-color: rgba(250, 204, 21, 0.78);
+  background: linear-gradient(155deg, rgba(69, 10, 10, 0.72) 0%, rgba(15, 23, 42, 0.94) 100%);
+}
+
+.camp-level-card.is-locked {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.camp-level-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+}
+
+.camp-level-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 4px 0 6px;
+}
+
+.camp-level-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fde68a;
+}
+
+.camp-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #052e16;
+  font-weight: 900;
+  font-size: 13px;
+}
+
+.camp-lock {
+  font-size: 14px;
+}
+
+.camp-diff-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+}
+
+.diff-5, .diff-6 { background: rgba(239, 68, 68, 0.28); color: #fecaca; }
+.diff-7 { background: rgba(14, 165, 233, 0.28); color: #bae6fd; }
+.diff-8 { background: rgba(168, 85, 247, 0.28); color: #e9d5ff; }
+.diff-9 { background: rgba(249, 115, 22, 0.30); color: #fed7aa; }
+.diff-10 { background: rgba(250, 204, 21, 0.32); color: #fef08a; }
+
+.camp-level-name {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.camp-level-meta {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.camp-level-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+
+.camp-star {
+  color: rgba(255, 255, 255, 0.22);
+  font-size: 13px;
+}
+
+.camp-star.is-lit {
+  color: #facc15;
+}
+
+.camp-level-best {
+  color: #4ade80;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.camp-level-reward {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+/* Maps 10 Grid */
+.camp-maps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(182px, 1fr));
+  gap: 12px;
+}
+
+.camp-map-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.camp-map-card.is-locked {
+  opacity: 0.6;
+}
+
+.camp-map-preview {
+  position: relative;
+  height: 76px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 8px 10px;
+}
+
+.camp-map-weather {
+  font-size: 20px;
+}
+
+.camp-map-idx {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.camp-map-body {
+  padding: 10px 12px 12px;
+}
+
+.camp-map-title {
+  font-weight: 800;
+  font-size: 13.5px;
+  margin-bottom: 3px;
+}
+
+.camp-map-sub {
+  font-size: 11px;
+  color: #94a3b8;
+  min-height: 28px;
+}
+
+.camp-map-tag {
+  font-size: 10px;
+  color: #7dd3fc;
+  margin: 6px 0 8px;
+}
+
+.camp-map-play-btn {
+  width: 100%;
+  cursor: pointer;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: none;
+  background: #ff4500;
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.camp-map-play-btn:disabled {
+  background: rgba(100, 116, 139, 0.45);
+  cursor: not-allowed;
+}
+
+/* Garage 6 Cars Grid */
+.camp-garage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 780px) {
+  .camp-garage-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+}
+
+.camp-car-card {
+  border-radius: 12px;
+  padding: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.88);
+}
+
+.camp-car-card.is-selected {
+  border-color: #22c55e;
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.25);
+}
+
+.camp-car-swatch {
+  height: 62px;
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 6px 8px;
+  margin-bottom: 10px;
+}
+
+.camp-car-style {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.camp-car-name {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 15px;
+}
+
+.camp-car-tagline {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 10px;
+}
+
+.camp-stat-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+  font-size: 10px;
+}
+
+.camp-stat-bars > div {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  align-items: center;
+  gap: 6px;
+  color: #cbd5e1;
+}
+
+.camp-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.camp-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ff4500 0%, #facc15 100%);
+}
+
+.camp-car-action {
+  width: 100%;
+  cursor: pointer;
+  padding: 9px;
+  border-radius: 8px;
+  border: none;
+  background: #2563eb;
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.camp-car-action.is-equipped {
+  background: #16a34a;
+}
+
+.camp-car-action:disabled {
+  background: rgba(100, 116, 139, 0.45);
+  cursor: not-allowed;
+}
+
+/* Active Racing HUD */
+.camp-hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 20px;
+}
+
+.camp-hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.camp-hud-badge {
+  background: rgba(11, 15, 25, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.camp-hud-level {
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fde68a;
+}
+
+.camp-hud-map {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-bottom: 4px;
+}
+
+.camp-hud-integrity {
+  display: flex;
+  gap: 4px;
+}
+
+.camp-shield {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.camp-shield.is-full {
+  color: #ef4444;
+}
+
+.camp-hud-center {
+  flex: 1;
+  max-width: 300px;
+  text-align: center;
+  padding-top: 4px;
+}
+
+.camp-progress-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  margin-bottom: 4px;
+}
+
+.camp-progress-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(11, 15, 25, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.camp-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #38bdf8 0%, #22c55e 55%, #facc15 100%);
+}
+
+.camp-hud-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.camp-hud-metrics {
+  display: flex;
+  gap: 8px;
+}
+
+.camp-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(11, 15, 25, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.camp-metric span {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.camp-hud-actions {
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.camp-icon-btn {
+  cursor: pointer;
+  min-width: 38px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(11, 15, 25, 0.82);
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.camp-countdown {
+  position: fixed;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: clamp(64px, 12vw, 108px);
+  font-weight: 900;
+  color: #fde68a;
+  text-shadow: 0 6px 28px rgba(255, 69, 0, 0.85), 0 4px 8px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+.camp-hud-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.camp-nitro-box {
+  width: min(210px, 42vw);
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(11, 15, 25, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.camp-nitro-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  color: #7dd3fc;
+  margin-bottom: 4px;
+}
+
+.camp-nitro-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.camp-nitro-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #06b6d4 0%, #38bdf8 100%);
+  transition: width 0.06s linear;
+}
+
+.camp-nitro-fill.is-boosting {
+  background: linear-gradient(90deg, #ff4500 0%, #facc15 100%);
+}
+
+.camp-speedo {
+  text-align: right;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: rgba(11, 15, 25, 0.78);
+  border: 1px solid rgba(255, 69, 0, 0.45);
+}
+
+.camp-speed-val {
+  font-family: 'Orbitron', sans-serif;
+  font-style: italic;
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.camp-speed-unit {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fb923c;
+  letter-spacing: 0.12em;
+}
+
+/* Victory / Game Over Stats */
+.camp-vic-stars {
+  font-size: 40px;
+  letter-spacing: 6px;
+  margin: 6px 0 8px;
+}
+
+.camp-vic-stars .camp-star {
+  font-size: 40px;
+}
+
+.camp-unlock-pill {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.25);
+  border: 1px solid #22c55e;
+  color: #86efac;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.camp-result-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+
+.camp-result-stats > div {
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.camp-result-stats span {
+  font-size: 10px;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
+}
+
+.camp-result-stats strong {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  color: #fde68a;
+}
+
+/* Mobile Touch Controls */
+.camp-touch-controls {
+  display: none;
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 72px;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.camp-touch-cluster {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.camp-touch-btn {
+  width: 58px;
+  height: 54px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(11, 15, 25, 0.78);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  touch-action: none;
+}
+
+.camp-touch-btn.is-pressed {
+  background: rgba(255, 69, 0, 0.82);
+  transform: scale(0.94);
+}
+
+.camp-touch-nitro { border-color: #38bdf8; }
+.camp-touch-gas { border-color: #22c55e; }
+.camp-touch-brake { border-color: #ef4444; }
+
+@media (max-width: 780px), (hover: none) and (pointer: coarse) {
+  .camp-home-nav-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .camp-touch-controls {
+    display: flex;
+  }
+  .camp-hud-center {
+    display: none;
   }
 }
 

@@ -2,8 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Desk Racer</title>
+    <meta
+      name="description"
+      content="Miniature 3D coaster time-trial racing game across a sunlit breakfast counter circuit, developed by Ritesh Tihile."
+    />
+    <meta name="author" content="Ritesh Tihile" />
+    <meta name="theme-color" content="#FF4500" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Desk Racer" />
+    <meta property="og:title" content="Desk Racer" />
+    <meta
+      property="og:description"
+      content="Miniature 3D coaster time-trial racing game across a sunlit breakfast counter circuit, developed by Ritesh Tihile."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://desk-racer-rt.vercel.app/" />
+    <meta property="og:image" content="/icons/icon-512x512.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -49,6 +70,30 @@
               <div id="hud-lap-split" class="hud-lap-split hidden"></div>
             </div>
 
+            <!-- Top-Right Switch to 50-Level Campaign -->
+            <button
+              id="btn-open-campaign-hud"
+              class="hud-campaign-btn"
+              type="button"
+              title="Open 50-Level Campaign &amp; Maps"
+            >CAMPAIGN</button>
+
+            <!-- Top-Right PWA Install Button (Shown when installable or on iOS Safari) -->
+            <button
+              id="btn-pwa-install-hud"
+              class="hud-pwa-install-btn hidden"
+              type="button"
+              aria-label="Install Desk Racer App"
+              title="Install Desk Racer App"
+            >
+              <svg class="pwa-install-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <path d="M5 21h14"></path>
+              </svg>
+              <span class="pwa-install-label">INSTALL APP</span>
+            </button>
+
             <!-- Top-Right Mute / Unmute Sound Icon Button -->
             <button
               id="btn-mute-sound"
@@ -77,7 +122,7 @@
       <!-- Welcome & Controls Dialog (Shown on Launch & When Clicking "Desk Racer") -->
       <div id="welcome-dialog-overlay" class="welcome-dialog-overlay">
         <div class="welcome-dialog-card" role="dialog" aria-labelledby="welcome-title">
-          <div class="welcome-eyebrow">DESKTOP CIRCUIT · 3 LAPS</div>
+          <div class="welcome-eyebrow">BREAKFAST COUNTER · 3 LAPS</div>
           <h1 id="welcome-title" class="welcome-title">DESK RACER</h1>
 
           <div class="welcome-controls-grid">
@@ -113,7 +158,7 @@
               <div class="cam-keys-list">
                 <div class="cam-key-row cam-pill active" data-cam="1"><kbd class="welcome-key welcome-key-cyan">1</kbd><span>CHASE VIEW</span></div>
                 <div class="cam-key-row cam-pill" data-cam="2"><kbd class="welcome-key welcome-key-cyan">2</kbd><span>COCKPIT</span></div>
-                <div class="cam-key-row cam-pill" data-cam="3"><kbd class="welcome-key welcome-key-cyan">3</kbd><span>FULL DESK VIEW</span></div>
+                <div class="cam-key-row cam-pill" data-cam="3"><kbd class="welcome-key welcome-key-cyan">3</kbd><span>FULL COUNTER VIEW</span></div>
                 <div class="cam-key-row cam-pill" data-cam="4"><kbd class="welcome-key welcome-key-cyan">4</kbd><span>DRONE VIEW</span></div>
               </div>
             </div>
@@ -127,8 +172,41 @@
                 <span id="welcome-btn-progress-fill" class="welcome-btn-progress-fill"></span>
               </span>
             </button>
+            <button id="btn-open-campaign" class="welcome-campaign-btn" type="button">
+              <span>50-LEVEL CAMPAIGN</span>
+            </button>
+            <button id="btn-pwa-install" class="welcome-install-btn hidden" type="button">
+              <svg class="pwa-install-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <path d="M5 21h14"></path>
+              </svg>
+              <span class="pwa-install-label">INSTALL APP</span>
+            </button>
           </div>
         </div>
+      </div>
+
+      <!-- iOS Safari Install Guide Modal -->
+      <div id="pwa-ios-modal" class="welcome-dialog-overlay pwa-ios-modal hidden" role="dialog" aria-labelledby="pwa-ios-title">
+        <div class="welcome-dialog-card pwa-ios-card">
+          <div class="welcome-eyebrow">INSTALL DESK RACER</div>
+          <h2 id="pwa-ios-title" class="pwa-ios-title">ADD TO HOME SCREEN</h2>
+          <p class="pwa-ios-copy">
+            1. Tap the <strong>Share</strong> button in Safari&rsquo;s toolbar.<br />
+            2. Scroll down and select <strong>Add to Home Screen</strong>.<br />
+            3. Launch <strong>Desk Racer</strong> fullscreen from your home screen.
+          </p>
+          <button id="btn-pwa-ios-close" class="welcome-start-btn pwa-ios-close-btn" type="button">
+            <span class="welcome-start-text">GOT IT</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Non-Intrusive Offline Mode Indicator -->
+      <div id="pwa-offline-banner" class="pwa-offline-banner hidden" role="status" aria-live="polite">
+        <span class="pwa-offline-dot" aria-hidden="true"></span>
+        <span>OFFLINE MODE &middot; CACHED CIRCUIT</span>
       </div>
 
       <!-- Center Formula 1 Countdown Number (Triggered by pressing Enter at Start) -->
@@ -136,7 +214,7 @@
 
       <div id="hud-finish-overlay" class="welcome-dialog-overlay hud-finish-overlay hidden" role="dialog" aria-labelledby="hud-finish-title">
         <div class="welcome-dialog-card finish-dialog-card">
-          <div class="welcome-eyebrow">DESKTOP CIRCUIT · 3 LAPS COMPLETE</div>
+          <div class="welcome-eyebrow">BREAKFAST COUNTER · 3 LAPS COMPLETE</div>
           <h2 id="hud-finish-title" class="hud-finish-title">FINISH</h2>
           <div id="hud-finish-time" class="hud-finish-time">00:00.00</div>
           <div id="hud-finish-sub" class="hud-finish-sub">BEST LAP 00:00.00</div>

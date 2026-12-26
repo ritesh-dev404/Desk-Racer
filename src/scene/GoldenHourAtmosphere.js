@@ -13,101 +13,93 @@ export function buildGoldenHourAtmosphere(scene) {
   atmosphereGroup.name = 'GoldenHourAtmosphere';
 
   // -------------------------------------------------------------------------
-  // 1. WARM NIGHT-TIME DESK LAMP KEY ILLUMINATION + OPTIONAL GOLDEN-HOUR SUNLIGHT
-  //    Default sunScale = 0.00x (Night Scene), defaultLampScale = 1.15x (Warm/Orange Desk Lamp Key Light)
+  // 1. BRIGHT SUNLIT MORNING KITCHEN DAYLIGHT
+  //    Default sunScale = 1.15x (Warm Golden Morning Sun), defaultLampScale = 0.45x (Pendant Fill)
   // -------------------------------------------------------------------------
-  const defaultSunScale = 0.0;
-  const defaultLampScale = 1.15;
+  const defaultSunScale = 1.15;
+  const defaultLampScale = 0.45;
 
   const hemiLight = new THREE.HemisphereLight(
-    0x1c2238,
-    0x090706,
-    0.045 + 0.025 * defaultLampScale + 0.42 * defaultSunScale
+    0xcbe2ff,
+    0x8c633b,
+    0.46 + 0.08 * defaultSunScale
   );
   atmosphereGroup.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(0xffb84d, 0.85 * defaultSunScale);
-  // Angled from upper-left rear window (~38° diagonal down-and-right across desk)
-  sunLight.position.set(-0.36, 0.68, -0.52);
+  const sunLight = new THREE.DirectionalLight(0xffdca8, 1.55 * defaultSunScale);
+  // Angled from upper-left rear morning kitchen window (~38° diagonal across counter)
+  sunLight.position.set(-0.78, 0.92, -0.45);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.width = 2048;
   sunLight.shadow.mapSize.height = 2048;
   sunLight.shadow.camera.near = 0.08;
-  sunLight.shadow.camera.far = 2.4;
-  sunLight.shadow.camera.left = -0.55;
-  sunLight.shadow.camera.right = 0.55;
-  sunLight.shadow.camera.top = 0.48;
-  sunLight.shadow.camera.bottom = -0.42;
-  sunLight.shadow.bias = -0.00012;
-  sunLight.shadow.normalBias = 0.0006;
-  sunLight.shadow.radius = 1.15;
+  sunLight.shadow.camera.far = 3.2;
+  sunLight.shadow.camera.left = -0.72;
+  sunLight.shadow.camera.right = 0.72;
+  sunLight.shadow.camera.top = 0.56;
+  sunLight.shadow.camera.bottom = -0.48;
+  sunLight.shadow.bias = -0.00018;
+  sunLight.shadow.normalBias = 0.0008;
+  sunLight.shadow.radius = 1.5;
   sunLight.shadow.autoUpdate = false;
   sunLight.shadow.needsUpdate = true;
   sunLight.visible = defaultSunScale > 0.005;
   atmosphereGroup.add(sunLight);
 
-  // Warm Window Area/Bounce Light moved behind the monitor (z = -0.42 < -0.233)
+  // Soft cool-morning window bounce fill from upper-left
   const windowGlowLight = new THREE.PointLight(
-    0xffbe58,
-    0.50 * defaultSunScale,
-    1.8,
-    1.2
+    0xdff0ff,
+    0.26 * defaultSunScale,
+    2.6,
+    1.4
   );
-  windowGlowLight.position.set(0.0, 0.46, -0.42);
+  windowGlowLight.position.set(-0.55, 0.58, -0.22);
   windowGlowLight.visible = defaultSunScale > 0.005;
   atmosphereGroup.add(windowGlowLight);
 
-  // Warm Front-Left Fill Light
+  // Warm Front-Left Fill Light bouncing off cream cabinets
   const goldenFillLight = new THREE.DirectionalLight(
-    0xffc978,
-    0.24 * defaultSunScale
+    0xffebd0,
+    0.20 * defaultSunScale
   );
-  goldenFillLight.position.set(-0.55, 0.52, 0.35);
+  goldenFillLight.position.set(-0.45, 0.58, 0.65);
   goldenFillLight.visible = defaultSunScale > 0.005;
   atmosphereGroup.add(goldenFillLight);
 
-  // Golden-hour counter-rim (completely off at night so it never washes out desk/room shadows)
-  const rimLight = new THREE.DirectionalLight(0xffa652, 0.22 * defaultSunScale);
-  rimLight.position.set(-0.38, 0.48, 0.62);
+  // Soft right-side counter bounce rim
+  const rimLight = new THREE.DirectionalLight(0xffe1b8, 0.16 * defaultSunScale);
+  rimLight.position.set(0.65, 0.55, 0.42);
   rimLight.visible = defaultSunScale > 0.005;
   atmosphereGroup.add(rimLight);
   const roomFillLight = rimLight;
 
-  // Primary Warm Key-Light Desk Lamp (Sector 4, casting crisp diagonal shadows across the desk!)
+  // Overhead warm brass pendant fill (gentle ambient accent)
   const lampTarget = new THREE.Object3D();
-  lampTarget.position.set(-0.09, 0.0, 0.065);
+  lampTarget.position.set(0.0, 0.0, 0.04);
   atmosphereGroup.add(lampTarget);
 
   const lampKeyLight = new THREE.SpotLight(
-    0xffb266,
-    2.55 * defaultLampScale,
-    1.68,
-    Math.PI * 0.31,
-    0.78,
-    1.85
+    0xffdda8,
+    0.36 * defaultLampScale,
+    2.4,
+    Math.PI * 0.44,
+    0.85,
+    1.4
   );
-  lampKeyLight.position.set(0.352, 0.355, -0.085);
+  lampKeyLight.position.set(0.28, 0.74, 0.02);
   lampKeyLight.target = lampTarget;
-  lampKeyLight.castShadow = true;
-  lampKeyLight.shadow.mapSize.width = 2048;
-  lampKeyLight.shadow.mapSize.height = 2048;
-  lampKeyLight.shadow.camera.near = 0.06;
-  lampKeyLight.shadow.camera.far = 1.35;
-  lampKeyLight.shadow.bias = -0.00035;
-  lampKeyLight.shadow.normalBias = 0.0012;
-  lampKeyLight.shadow.radius = 1.15;
-  lampKeyLight.shadow.autoUpdate = false;
-  lampKeyLight.shadow.needsUpdate = true;
+  lampKeyLight.castShadow = false;
   atmosphereGroup.add(lampKeyLight);
 
-  // Warm orange diffuser surface aura around the lamp head & corkscrew
-  const lampGlowPoint = new THREE.PointLight(0xff9438, 0.38 * defaultLampScale, 0.42, 1.75);
-  lampGlowPoint.position.set(0.342, 0.345, -0.062);
+  // Subtle warm pendant bulb aura
+  const lampGlowPoint = new THREE.PointLight(0xffe2b0, 0.14 * defaultLampScale, 1.2, 1.6);
+  lampGlowPoint.position.set(-0.28, 0.72, 0.02);
   atmosphereGroup.add(lampGlowPoint);
 
-  // Localized Cyan Keyboard RGB Backlight tight to keycap deck so it doesn't wash out front coaster truss shadows
-  const kbBacklight = new THREE.PointLight(0x00e5ff, 0.24, 0.16, 2.0);
+  // Disable old cyberpunk cyan keyboard RGB backlight
+  const kbBacklight = new THREE.PointLight(0xfff0d4, 0.0, 0.2, 2.0);
   kbBacklight.position.set(-0.161, 0.018, 0.118);
+  kbBacklight.visible = false;
   atmosphereGroup.add(kbBacklight);
 
   // -------------------------------------------------------------------------
@@ -128,7 +120,7 @@ export function buildGoldenHourAtmosphere(scene) {
 
   const micSpotLight = new THREE.SpotLight(
     0x1868ff,
-    0.48,
+    0.0,
     0.28,
     Math.PI * 0.36,
     0.85,
@@ -136,6 +128,7 @@ export function buildGoldenHourAtmosphere(scene) {
   );
   micSpotLight.position.copy(micPos);
   micSpotLight.target = micSpotTarget;
+  micSpotLight.visible = false;
   atmosphereGroup.add(micSpotLight);
 
   // Disabled micAuraCone (kept as hidden/zero-opacity reference so no translucent blue cone floats on the desk)
@@ -304,16 +297,10 @@ export function buildGoldenHourAtmosphere(scene) {
   // baseOpacity: 0.042..0.065) streaming from upper-left / rear window (X in [-0.42..+0.38],
   // Y in [0.52..0.68], Z in [-0.46..-0.38]) at ~38° diagonal angle down-and-right across the desk!
   const beamConfigs = [
-    { from: [-0.42, 0.66, -0.44], to: [0.04, 0.02, 0.08], rTop: 0.075, rBot: 0.22, opacity: 0.062 },
-    { from: [-0.34, 0.68, -0.45], to: [0.14, 0.02, 0.12], rTop: 0.085, rBot: 0.24, opacity: 0.065 },
-    { from: [-0.26, 0.65, -0.44], to: [0.22, 0.02, 0.06], rTop: 0.080, rBot: 0.23, opacity: 0.058 },
-    { from: [-0.18, 0.66, -0.46], to: [0.30, 0.02, 0.14], rTop: 0.090, rBot: 0.25, opacity: 0.060 },
-    { from: [-0.08, 0.64, -0.45], to: [0.38, 0.02, 0.10], rTop: 0.095, rBot: 0.26, opacity: 0.056 },
-    { from: [0.02, 0.66, -0.44], to: [0.46, 0.04, 0.04], rTop: 0.082, rBot: 0.22, opacity: 0.052 },
-    { from: [0.14, 0.62, -0.42], to: [0.52, 0.06, -0.02], rTop: 0.070, rBot: 0.19, opacity: 0.048 },
-    { from: [-0.38, 0.56, -0.40], to: [-0.02, 0.01, 0.18], rTop: 0.065, rBot: 0.18, opacity: 0.050 },
-    { from: [-0.12, 0.58, -0.42], to: [0.26, 0.01, 0.20], rTop: 0.072, rBot: 0.20, opacity: 0.046 },
-    { from: [0.24, 0.54, -0.38], to: [0.54, 0.02, 0.12], rTop: 0.055, rBot: 0.16, opacity: 0.042 },
+    { from: [-0.46, 0.68, -0.42], to: [0.02, 0.02, 0.08], rTop: 0.075, rBot: 0.21, opacity: 0.065 },
+    { from: [-0.26, 0.66, -0.44], to: [0.22, 0.02, 0.08], rTop: 0.085, rBot: 0.23, opacity: 0.058 },
+    { from: [-0.04, 0.64, -0.44], to: [0.40, 0.03, 0.06], rTop: 0.082, rBot: 0.22, opacity: 0.050 },
+    { from: [-0.36, 0.56, -0.38], to: [0.06, 0.01, 0.18], rTop: 0.065, rBot: 0.18, opacity: 0.046 },
   ];
 
   for (const cfg of beamConfigs) {
@@ -338,32 +325,18 @@ export function buildGoldenHourAtmosphere(scene) {
   // recreating the striated diagonal golden light rays on the left wall & across monitor/lamp
   const curtainConfigs = [
     {
-      pos: [-0.14, 0.34, -0.35],
-      size: [1.24, 0.72],
+      pos: [-0.14, 0.34, -0.34],
+      size: [1.20, 0.68],
       rot: [0.0, 0.06, 0.0],
-      opacity: 0.064,
+      opacity: 0.054,
       phase: 0.0,
     },
     {
-      pos: [0.02, 0.32, -0.26],
-      size: [1.18, 0.66],
-      rot: [0.04, -0.04, 0.0],
-      opacity: 0.054,
-      phase: 0.85,
-    },
-    {
-      pos: [0.04, 0.26, -0.11],
+      pos: [0.04, 0.28, -0.16],
       size: [1.14, 0.58],
-      rot: [0.08, 0.03, 0.0],
-      opacity: 0.044,
-      phase: 1.7,
-    },
-    {
-      pos: [0.06, 0.21, 0.05],
-      size: [1.08, 0.50],
-      rot: [0.12, -0.02, 0.0],
-      opacity: 0.035,
-      phase: 2.55,
+      rot: [0.06, 0.02, 0.0],
+      opacity: 0.042,
+      phase: 1.4,
     },
   ];
 
@@ -382,9 +355,9 @@ export function buildGoldenHourAtmosphere(scene) {
   atmosphereGroup.add(sunbeamGroup);
 
   // -------------------------------------------------------------------------
-  // 4. 2,000 FLOATING GOLDEN DUST MOTES (Warm Golden Sparkle in Sunbeams)
+  // 4. FLOATING GOLDEN MORNING MOTES
   // -------------------------------------------------------------------------
-  const moteCount = 2000;
+  const moteCount = 450;
   const motePositions = new Float32Array(moteCount * 3);
   const motePhases = new Float32Array(moteCount);
   const moteScales = new Float32Array(moteCount);
@@ -467,10 +440,10 @@ export function buildGoldenHourAtmosphere(scene) {
 
   scene.add(atmosphereGroup);
 
-  // Reusable colors for smooth scene.background / scene.fog interpolation across 0.0x .. 5.0x
-  const bgDarkSlate = new THREE.Color(0x06070b);
-  const bgGoldenMid = new THREE.Color(0x3a2919);
-  const bgGoldenMax = new THREE.Color(0x5c4126);
+  // Warm sunlit morning kitchen background & matching atmospheric haze
+  const bgMorningLow = new THREE.Color(0xdccfb9);
+  const bgMorningSun = new THREE.Color(0xebe2d5);
+  const bgMorningBright = new THREE.Color(0xf4ece0);
   const tmpBgColor = new THREE.Color();
 
   let lastSunScale = -1;
@@ -479,7 +452,6 @@ export function buildGoldenHourAtmosphere(scene) {
 
   function requestShadowMapUpdate() {
     if (sunLight.visible) sunLight.shadow.needsUpdate = true;
-    lampKeyLight.shadow.needsUpdate = true;
   }
 
   function updateAtmosphere(
@@ -490,22 +462,22 @@ export function buildGoldenHourAtmosphere(scene) {
     targetScene = scene,
     diorama = null
   ) {
-    const sunScale = settings.sunIntensity ?? settings.sunbeamIntensity ?? 0.0;
-    const lampScale = settings.lampIntensity ?? 1.15;
-    const micScale = settings.micGlowIntensity ?? 0.85;
+    const sunScale = settings.sunIntensity ?? settings.sunbeamIntensity ?? defaultSunScale;
+    const lampScale = settings.lampIntensity ?? defaultLampScale;
+    const micScale = 0.0;
     const hasSun = sunScale > 0.005;
 
     sunbeamGroup.visible = hasSun;
     if (hasSun) {
       sunbeamUniforms.uTime.value = elapsedTime;
-      sunbeamUniforms.uIntensity.value = sunScale;
+      sunbeamUniforms.uIntensity.value = sunScale * 0.32;
     }
 
-    const showMotes = (settings.showDustMotes ?? false) && hasSun;
+    const showMotes = (settings.showDustMotes ?? true) && hasSun;
     dustPoints.visible = showMotes;
     if (showMotes) {
       moteUniforms.uTime.value = elapsedTime;
-      moteUniforms.uIntensity.value = sunScale;
+      moteUniforms.uIntensity.value = sunScale * 0.65;
     }
 
     const lightingChanged =
@@ -527,42 +499,39 @@ export function buildGoldenHourAtmosphere(scene) {
         sunLight.shadow.needsUpdate = true;
       }
 
-      // Dark Cozy Night-Time Desk Lamp Key Light + High-Contrast Shadows
-      sunLight.intensity = 0.85 * sunScale;
-      hemiLight.intensity = 0.045 + 0.025 * lampScale + 0.42 * sunScale;
-      hemiLight.color.setHex(0x1c2238);
-      hemiLight.groundColor.setHex(0x090706);
-      windowGlowLight.intensity = 0.50 * sunScale;
-      goldenFillLight.intensity = 0.24 * sunScale;
-      rimLight.intensity = 0.22 * sunScale;
-      lampKeyLight.intensity = 2.40 * lampScale;
-      lampGlowPoint.intensity = 0.45 * lampScale;
-      kbBacklight.intensity = 0.45;
+      sunLight.intensity = 1.55 * sunScale;
+      hemiLight.intensity = 0.46 + 0.08 * sunScale;
+      hemiLight.color.setHex(0xcbe2ff);
+      hemiLight.groundColor.setHex(0x8c633b);
+      windowGlowLight.intensity = 0.26 * sunScale;
+      goldenFillLight.intensity = 0.20 * sunScale;
+      rimLight.intensity = 0.16 * sunScale;
+      lampKeyLight.intensity = 0.36 * lampScale;
+      lampGlowPoint.intensity = 0.14 * lampScale;
+      kbBacklight.intensity = 0.0;
+      kbBacklight.visible = false;
 
-      // Ensure micAuraCone stays completely disabled/invisible
       micAuraCone.visible = false;
       micAuraMat.opacity = 0.0;
       micAuraUniforms.uIntensity.value = 0.0;
 
-      // Localized blue microphone accent light
       micPointLight.intensity = 0.0;
       micPointLight.visible = false;
-      micSpotLight.intensity = 0.48 * micScale;
+      micSpotLight.intensity = 0.0;
+      micSpotLight.visible = false;
 
-      // Dynamic Tone Mapping Exposure scaling: balanced warm night indoor exposure
       if (renderer) {
-        renderer.toneMappingExposure = 0.74 + 0.07 * sunScale + 0.06 * lampScale;
+        renderer.toneMappingExposure = 0.84 + 0.05 * Math.min(2.0, sunScale);
       }
 
-      // Dynamically blend scene.background and scene.fog.color from #06070b (0x) -> #3a2919 (2.25x) -> #5c4126 (5.0x)
       const activeScene = targetScene || scene;
       if (activeScene) {
-        if (sunScale <= 2.25) {
-          const t = THREE.MathUtils.clamp(sunScale / 2.25, 0.0, 1.0);
-          tmpBgColor.lerpColors(bgDarkSlate, bgGoldenMid, t);
+        if (sunScale <= 1.15) {
+          const t = THREE.MathUtils.clamp(sunScale / 1.15, 0.0, 1.0);
+          tmpBgColor.lerpColors(bgMorningLow, bgMorningSun, t);
         } else {
-          const t = THREE.MathUtils.clamp((sunScale - 2.25) / 2.75, 0.0, 1.0);
-          tmpBgColor.lerpColors(bgGoldenMid, bgGoldenMax, t);
+          const t = THREE.MathUtils.clamp((sunScale - 1.15) / 2.5, 0.0, 1.0);
+          tmpBgColor.lerpColors(bgMorningSun, bgMorningBright, t);
         }
         if (activeScene.background && activeScene.background.isColor) {
           activeScene.background.copy(tmpBgColor);
@@ -574,7 +543,7 @@ export function buildGoldenHourAtmosphere(scene) {
             activeScene.fog.color.copy(tmpBgColor);
           }
           if (activeScene.fog.density !== undefined) {
-            activeScene.fog.density = 0.018;
+            activeScene.fog.density = 0.032;
           }
         }
       }
@@ -583,18 +552,18 @@ export function buildGoldenHourAtmosphere(scene) {
         diorama.updateLightingMaterials(sunScale, lampScale);
       }
     } else if (renderer) {
-      renderer.toneMappingExposure = 0.74 + 0.07 * sunScale + 0.06 * lampScale;
+      renderer.toneMappingExposure = 0.84 + 0.05 * Math.min(2.0, sunScale);
     }
 
     if (bloomPass) {
-      bloomPass.strength = settings.bloomStrength ?? 0.06;
-      bloomPass.radius = 0.24;
-      bloomPass.threshold = 1.12;
+      bloomPass.strength = settings.bloomStrength ?? 0.04;
+      bloomPass.radius = 0.22;
+      bloomPass.threshold = 1.18;
     }
   }
 
   // Run initial calibration immediately
-  updateAtmosphere(0.0, { sunIntensity: defaultSunScale, lampIntensity: defaultLampScale, showDustMotes: false }, null, null, scene, null);
+  updateAtmosphere(0.0, { sunIntensity: defaultSunScale, lampIntensity: defaultLampScale, showDustMotes: true }, null, null, scene, null);
 
   return {
     atmosphereGroup,
